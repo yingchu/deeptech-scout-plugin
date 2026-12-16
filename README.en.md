@@ -1,0 +1,141 @@
+# Deep Tech Scout (Claude Plug-in)
+
+[繁體中文](README.md) | English
+
+The hardest part of deep-tech investing is not evaluation. It is **seeing**. Deep Tech Scout searches government R&D projects, papers, news and your own data. It shows which sub-directions of a technology field are changing, which organizations to watch and what to look into next.
+
+- **Scout report**: a map of sub-directions, the strongest signals, counter-signals, links to Taiwan, a watch list and suggested sub-topics to dig into
+- **Sub-topic decision report**: pick one sub-topic and get advice for investors, corporate R&D or policy makers (options compared, three-tier recommendations, risks)
+- **Slide deck**: a consulting-style PowerPoint, made with [hire-your-mck](https://github.com/brianlee0113/hire-your-mck) (installed separately)
+
+Your own Claude writes the reports. **Code, not the model, scores the signals and checks the numbers.** Every number in a report must appear in the collected source data, or the report is not saved.
+
+> **Language:** reports are currently written in Traditional Chinese (Taiwan usage).
+
+## Install
+
+You need Claude Code and [uv](https://docs.astral.sh/uv/). uv installs the Python packages automatically, so you do not have to install Python yourself.
+
+1. Install uv (skip if you already have it):
+   - macOS / Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+   - Windows: `powershell -c "irm https://astral.sh/uv/install.ps1 | iex"`
+2. In Claude Code, add the marketplace and install the plug-in:
+   ```
+   /plugin marketplace add yingchu/deeptech-scout-plugin
+   /plugin install deeptech-scout@deeptech-scout
+   ```
+3. Restart Claude Code. The first time you use it, the packages it needs download automatically (about 1 minute).
+
+No API keys are needed.
+
+### Recommended companions
+
+- **hire-your-mck** (consulting-style decks):
+  ```
+  /plugin marketplace add brianlee0113/hire-your-mck
+  /plugin install hire-your-mck@hire-your-mck
+  ```
+- **SciSpace** (paper search; fills gaps in the built-in data): add SciSpace under Claude's **Settings → Connectors**. Once it is connected, Deep Tech Scout uses it to find papers and imports them into the report.
+
+Both are tools by other authors, each with its own license and terms. Deep Tech Scout only calls them; it does not include their code.
+
+## Usage
+
+> ⏱️ **Reports take a while. They are not instant.** Claude collects data, clusters it, scores signals, writes, checks the numbers and then saves. In our tests:
+> - Scout report: about 5–10 minutes (plus about 1 minute to install packages the first time)
+> - Sub-topic decision report: about 3–5 minutes
+> - Slide deck (hire-your-mck): about 10–15 minutes
+>
+> Actual time depends on the topic, how much data you import and your network. Keep Claude Code open while it runs. Claude asks before it reads files or runs tools, so check back now and then.
+
+Just ask in plain words:
+
+> Make a scout report on "semiconductors"
+
+If you have your own data, mention it in the same message:
+
+> Make a scout report on "solid-state batteries", and also use this file: ~/Downloads/tech_transfers.xlsx
+
+After the report is done:
+
+> The first sub-topic, for investors
+> Turn the scout report into a hire-your-mck deck
+
+## Example
+
+[examples/](examples/) holds a real output: "semiconductors" → sub-topic "NSF open chip-design platforms" → a decision report for policy readers, with a Word version and a reference list that links each source record, plus a 13-slide deck made with hire-your-mck and its source workbook. Have a look to see what the result looks like.
+
+## Data sources
+
+| Source | Content | What you need |
+|---|---|---|
+| Built-in | US NIH, NSF and NASA research projects; Google News; arXiv papers | Nothing to set up |
+| Tools connected to your Claude | Paper databases, patent databases, internal company data and so on | Claude queries them and imports the results |
+| Your files | CSV or Excel (for example lists exported from a patent or grant database) | Give the file path in your message |
+
+The built-in sources are mostly US government data, so many topics (for example semiconductor manufacturing or Taiwanese industry) will be thin. Adding your own data makes the reports much better. All data must be imported into Deep Tech Scout before it can be used in a report.
+
+## Bring your own data and build your own database
+
+The built-in data is only a starting point. Deep Tech Scout's analysis does not depend on any one source: **the closer your data is to your field, the more useful the report**. We encourage every user to:
+
+- **Connect the databases you already use**: add paper, patent, news or company-data connectors under Claude's **Settings → Connectors**. Deep Tech Scout queries them and imports the results during the report flow.
+- **Keep your own tables**: turn the lists you use often into CSV or Excel files, for example:
+  - government R&D projects, technology-transfer results and grant lists (download them from open-data portals or agency websites)
+  - patent lists exported from a patent search system
+  - industry association directories, trade-show exhibitors, start-up funding records
+  - watch lists and interview notes you or your team keep
+- **Keep adding to it**: keep these files in one folder, name them by topic or source and update them regularly. Next time, just say "also use the tech-transfer list in the ○○ folder", and your database grows with every report.
+- **Write your own connector**: if you code, wrap an internal database as an MCP connector so Claude can query it directly; Deep Tech Scout can import from it too.
+
+Only the files you name are read. Your data stays on your computer and is never sent to the author of this project. Only import data you have the right to use.
+
+## Where files are stored
+
+Everything is saved in the folder Claude Code sets aside for this plug-in, not scattered around your computer:
+
+- Reports: `~/.claude/plugins/data/deeptech-scout-deeptech-scout/reports/`, each in Word (.docx) and Markdown
+- Data cache: `~/.claude/plugins/data/deeptech-scout-deeptech-scout/cache/` (safe to delete at any time)
+
+`.claude` is a hidden folder. The easiest ways to find it: Claude tells you the full path when a report is saved, or just say "open the reports folder". On a Mac you can also press `Cmd + Shift + G` in Finder and paste the path.
+
+This folder is kept when the plug-in is updated, and **deleted when you uninstall it** (see below).
+
+To save somewhere else (for example a cloud drive), set the environment variable `DTS_OUTPUT` (reports) or `DTS_CACHE` (cache).
+
+## Uninstall
+
+1. **Back up your reports first.** Uninstalling deletes `~/.claude/plugins/data/deeptech-scout-deeptech-scout/`, including the reports in it. To keep them, copy the `reports/` folder somewhere else first.
+2. Remove the plug-in and its marketplace in Claude Code:
+   ```
+   /plugin uninstall deeptech-scout@deeptech-scout
+   /plugin marketplace remove deeptech-scout
+   ```
+   To do it in a terminal and **keep the reports folder**:
+   ```
+   claude plugin uninstall deeptech-scout@deeptech-scout --keep-data
+   claude plugin marketplace remove deeptech-scout
+   ```
+   (Note: removing the marketplace also removes the plug-ins installed from it and their data. Back up first if you want to keep it.)
+3. Restart Claude Code.
+4. (Optional) uv keeps the Python packages in a shared cache; run `uv cache clean` to clear it. If you no longer use uv, remove it as described in the [uv documentation](https://docs.astral.sh/uv/getting-started/installation/#uninstallation).
+
+## Security and limitations
+
+What Deep Tech Scout does to protect you:
+- The file tools only read CSV, Excel, PowerPoint, Markdown and plain-text files. They refuse hidden folders (such as `~/.ssh`) and files whose names look like keys or passwords.
+- External data (news, papers, R&D projects and the files you import) is cleaned of common prompt-injection patterns before it reaches Claude.
+- Python package versions and hashes are locked, so a tampered new release is never installed automatically.
+- No API keys are needed or read.
+
+**Risks that cannot be fully ruled out:** news, papers and other external content may carry misleading text, such as false reports or instructions written to an AI. That text could steer Claude while it writes, so wrong information ends up in a report. The current safeguards are:
+- every number in a report must appear in the collected source data, or the report is not saved;
+- only data imported into Deep Tech Scout may be used, and each fact carries a source number.
+
+These safeguards **check numbers and sources, not whether the source data is true**, and the narrative can still be misled. So:
+- before an important decision, open the sources the report cites and check them yourself;
+- Claude Code asks before it reads files or runs tools. Decline any request unrelated to the report, such as reading other folders or uploading files.
+
+## License
+
+PolyForm Noncommercial 1.0.0 (see [LICENSE](LICENSE)). Individuals, academic researchers, non-profit organizations and government bodies may use, modify and share it for free. Commercial use is not allowed. For a commercial license, open an Issue on GitHub.
