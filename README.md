@@ -12,6 +12,20 @@
 
 ## 安裝
 
+不需要任何 API 金鑰。安裝完成後，請在 Claude Desktop 的 **Code 分頁**、Cowork 或 Claude Code 裡使用；一般聊天視窗無法執行本 Plug-in 的資料蒐集與驗算程式。
+
+### 方法 1：交給 Claude 安裝（不用終端機，推薦）
+
+1. 打開 [Claude Desktop](https://claude.ai/download)，切換到 **Code** 分頁，選任一個資料夾開始。
+2. 輸入：
+   > 幫我安裝這個外掛：yingchu/deeptech-scout-plugin，如果沒有 uv 也一起裝好
+3. Claude 會自己執行安裝步驟，每一步都會先詢問你，按「允許」即可。
+4. 依 Claude 的提示重新開啟 Claude Desktop，然後說「幫我做『半導體』的偵察報告」試試看。
+
+如果使用時出現工具連不上的訊息，對 Claude 說「deeptech-scout 的工具連不上，幫我檢查 uv 有沒有裝好」。
+
+### 方法 2：終端機
+
 需要：Claude Code，以及 [uv](https://docs.astral.sh/uv/)（用來自動安裝 Python 套件，不必自己裝 Python）。
 
 1. 安裝 uv（已經有就跳過）：
@@ -23,8 +37,6 @@
    /plugin install deeptech-scout@deeptech-scout
    ```
 3. 重新開啟 Claude Code。第一次使用時會自動下載需要的套件（約 1 分鐘）。
-
-不需要任何 API 金鑰。
 
 ### 建議一起安裝
 

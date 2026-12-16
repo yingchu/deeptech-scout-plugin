@@ -14,6 +14,20 @@ Your own Claude writes the reports. **Code, not the model, scores the signals an
 
 ## Install
 
+No API keys are needed. After installing, use it in the **Code** tab of Claude Desktop, in Cowork or in Claude Code. A regular chat window cannot run the plug-in's data-collection and audit program.
+
+### Option 1: let Claude install it (no terminal, recommended)
+
+1. Open [Claude Desktop](https://claude.ai/download), switch to the **Code** tab and start a session in any folder.
+2. Type:
+   > Install this plug-in for me: yingchu/deeptech-scout-plugin, and install uv too if it is missing
+3. Claude runs the install steps itself and asks before each one. Click **Allow**.
+4. Restart Claude Desktop when Claude tells you to, then try "Make a scout report on 'semiconductors'".
+
+If you later see a message that the tools cannot connect, tell Claude: "The deeptech-scout tools cannot connect; check whether uv is installed."
+
+### Option 2: terminal
+
 You need Claude Code and [uv](https://docs.astral.sh/uv/). uv installs the Python packages automatically, so you do not have to install Python yourself.
 
 1. Install uv (skip if you already have it):
@@ -25,8 +39,6 @@ You need Claude Code and [uv](https://docs.astral.sh/uv/). uv installs the Pytho
    /plugin install deeptech-scout@deeptech-scout
    ```
 3. Restart Claude Code. The first time you use it, the packages it needs download automatically (about 1 minute).
-
-No API keys are needed.
 
 ### Recommended companions
 
