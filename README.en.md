@@ -12,6 +12,10 @@ Your own Claude writes the reports. **Code, not the model, scores the signals an
 
 > **Language:** reports are currently written in Traditional Chinese (Taiwan usage).
 
+## Why I built this
+
+By the time a technology shows up in market reports, the interesting moves have already happened. The early signals sit in government R&D grants, papers, tech-transfer records and scattered news, and nobody has time to read thousands of them. Deep Tech Scout helps you see those signals first, and makes sure every number can be traced back to its source.
+
 ## Install
 
 No API keys are needed. After installing, use it in the **Code** tab of Claude Desktop, in Cowork or in Claude Code. A regular chat window cannot run the plug-in's data-collection and audit program.
@@ -151,6 +155,10 @@ What Deep Tech Scout does to protect you:
 These safeguards **check numbers and sources, not whether the source data is true**, and the narrative can still be misled. So:
 - before an important decision, open the sources the report cites and check them yourself;
 - Claude Code asks before it reads files or runs tools. Decline any request unrelated to the report, such as reading other folders or uploading files.
+
+## Acknowledgements
+
+Special thanks to Brian Lee for [hire-your-mck](https://github.com/brianlee0113/hire-your-mck), which turns the reports into consulting-style decks where every number traces back to its source. The two tools fit together naturally.
 
 ## License
 
