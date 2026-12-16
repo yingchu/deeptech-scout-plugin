@@ -2,13 +2,36 @@
 
 [繁體中文](README.md) | English | [Example output (Traditional Chinese)](examples/)
 
-The hardest part of deep-tech investing is not evaluation. It is **seeing**. Deep Tech Scout searches government R&D projects, papers, news and your own data. It shows which sub-directions of a technology field are changing, which organizations to watch and what to look into next.
+**Give it a technology topic. Claude reads US government R&D projects, papers and news, then tells you where something new is emerging in that field, who is working on it and what to look into next.** Every number in the report has a source and is checked by code.
 
-- **Scout report**: a map of sub-directions, the strongest signals, counter-signals, links to Taiwan, a watch list and suggested sub-topics to dig into
-- **Sub-topic decision report**: pick one sub-topic and get advice for investors, corporate R&D or policy makers (options compared, three-tier recommendations, risks)
-- **Slide deck**: a consulting-style PowerPoint, made with [hire-your-mck](https://github.com/brianlee0113/hire-your-mck) (installed separately)
+For people who want to notice technology shifts early: investors, corporate R&D and policy researchers.
 
-Your own Claude writes the reports. **Code, not the model, scores the signals and checks the numbers.** Every number in a report must appear in the collected source data, or the report is not saved.
+### What you can ask
+
+| You say | You get |
+|---|---|
+| "Make a scout report on solid-state batteries" | The sub-directions in the field, which ones are heating up, organizations and projects to watch, links to Taiwan, and suggested sub-topics to dig into |
+| "Dig into sub-topic 2 for an investor" | A decision report: options, a recommendation, risks, and what cannot be judged yet |
+| "Turn this report into slides" | A consulting-style PowerPoint plus a workbook listing the source of every number on every slide |
+
+You can also import your own data (CSV/Excel), such as an internal technology list.
+
+### What the output looks like
+
+From the [example report](examples/) (topic "semiconductors" → sub-topic "NSF open chip design platforms" → reader "policy"), unedited. Reports are currently written in Traditional Chinese; this excerpt is translated:
+
+> **Recommendation**: connect rather than copy. First fund Taiwanese university teams to join the open communities of NSF's "SI-Driven Chip Design Commons" and OpenAMS, while taking stock of Taiwan's existing chip design education and multi-project wafer (MPW) resources, before deciding whether to build a platform of its own.
+>
+> **Biggest risk**: all of these are academic projects starting in 2027. If they end up producing only research tools that never connect to commercial processes and fabs, the benefit of Taiwan's investment will be limited.
+
+[![Overview of the 13-slide example deck](examples/images/deck_overview.png)](examples/)
+
+### How is this different from just asking Claude?
+
+- **Real data**: it pulls in dozens to a hundred or so R&D projects, papers and news items (plus anything you import) before writing, instead of relying on model memory.
+- **No made-up numbers**: every amount and percentage must appear in the collected data, or the report is not saved.
+- **Sources**: a full reference list with original links is added automatically.
+- **No API key**: your own Claude does the writing.
 
 > **Language:** reports are currently written in Traditional Chinese (Taiwan usage).
 
