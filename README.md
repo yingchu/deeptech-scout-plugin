@@ -1,6 +1,6 @@
 # Deep Tech Scout（Claude Plug-in）
 
-繁體中文 | [English](README.en.md)
+繁體中文 | [English](README.en.md) | [繁體中文產出範例](examples/)
 
 深科技投資最難的不是評估，而是**看見**。Deep Tech Scout 幫你從政府研發計畫、論文、新聞，以及你自己的資料裡，找出一個技術領域正在變化的子方向、值得追蹤的機構與下一步該查什麼。
 
@@ -73,7 +73,11 @@
 
 ## 範例
 
-[examples/](examples/) 有一份實際產出的報告（「半導體」→ 子題「NSF 開放晶片設計平台」→ 給政策讀者的決策報告，含 Word 版與逐筆參考資料連結；另有用 hire-your-mck 做成的 13 頁簡報與來源試算表），可以先看看成品長什麼樣子。
+[examples/](examples/) 有一組實際產出：「半導體」偵察報告 → 子題「NSF 開放晶片設計平台」→ 給政策讀者的決策報告（Word 版附逐筆參考資料連結），以及用 hire-your-mck 做成的 13 頁簡報與來源試算表。
+
+| 決策報告（Word） | 簡報（PowerPoint） |
+|---|---|
+| [![決策報告第一頁](examples/images/report_page1.png)](examples/半導體_決策報告_政策.docx) | [![簡報縮圖](examples/images/deck_overview.png)](examples/半導體_決策報告_政策.pptx) |
 
 ## 資料來源
 

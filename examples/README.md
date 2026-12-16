@@ -1,9 +1,27 @@
 # 範例報告
 
+[← 回到說明](../README.md) | [English README](../README.en.md)
+
 | 檔案 | 說明 |
 |---|---|
 | [半導體_決策報告_政策.md](半導體_決策報告_政策.md)（[Word 版](半導體_決策報告_政策.docx)） | 先做「半導體」偵察報告，再挑子題「NSF 開放晶片設計平台」寫給政策讀者的決策報告 |
 | [半導體_決策報告_政策.pptx](半導體_決策報告_政策.pptx)（[來源試算表](半導體_決策報告_政策-sources.xlsx)） | 用 [hire-your-mck](https://github.com/brianlee0113/hire-your-mck) 把上面的決策報告做成 13 頁顧問式簡報；試算表逐頁列出每個數字的來源 |
+
+## 縮圖
+
+**決策報告第一頁**
+
+[![決策報告第一頁](images/report_page1.png)](半導體_決策報告_政策.docx)
+
+**簡報全部 13 頁**（點圖可開啟簡報檔）
+
+| | | |
+|---|---|---|
+| [![第 1 頁](images/slide_01.png)](半導體_決策報告_政策.pptx) | [![第 2 頁](images/slide_02.png)](半導體_決策報告_政策.pptx) | [![第 3 頁](images/slide_03.png)](半導體_決策報告_政策.pptx) |
+| [![第 4 頁](images/slide_04.png)](半導體_決策報告_政策.pptx) | [![第 5 頁](images/slide_05.png)](半導體_決策報告_政策.pptx) | [![第 6 頁](images/slide_06.png)](半導體_決策報告_政策.pptx) |
+| [![第 7 頁](images/slide_07.png)](半導體_決策報告_政策.pptx) | [![第 8 頁](images/slide_08.png)](半導體_決策報告_政策.pptx) | [![第 9 頁](images/slide_09.png)](半導體_決策報告_政策.pptx) |
+| [![第 10 頁](images/slide_10.png)](半導體_決策報告_政策.pptx) | [![第 11 頁](images/slide_11.png)](半導體_決策報告_政策.pptx) | [![第 12 頁](images/slide_12.png)](半導體_決策報告_政策.pptx) |
+| [![第 13 頁](images/slide_13.png)](半導體_決策報告_政策.pptx) |  |  |
 
 ## 怎麼產生的
 

@@ -1,6 +1,6 @@
 # Deep Tech Scout (Claude Plug-in)
 
-[繁體中文](README.md) | English
+[繁體中文](README.md) | English | [Example output (Traditional Chinese)](examples/)
 
 The hardest part of deep-tech investing is not evaluation. It is **seeing**. Deep Tech Scout searches government R&D projects, papers, news and your own data. It shows which sub-directions of a technology field are changing, which organizations to watch and what to look into next.
 
@@ -75,7 +75,11 @@ After the report is done:
 
 ## Example
 
-[examples/](examples/) holds a real output: "semiconductors" → sub-topic "NSF open chip-design platforms" → a decision report for policy readers, with a Word version and a reference list that links each source record, plus a 13-slide deck made with hire-your-mck and its source workbook. Have a look to see what the result looks like.
+[examples/](examples/) holds real output (in Traditional Chinese): a scout report on "semiconductors" → sub-topic "NSF open chip-design platforms" → a decision report for policy readers (the Word version links each source record), plus a 13-slide deck made with hire-your-mck and its source workbook.
+
+| Decision report (Word) | Deck (PowerPoint) |
+|---|---|
+| [![First page of the decision report](examples/images/report_page1.png)](examples/半導體_決策報告_政策.docx) | [![Deck thumbnails](examples/images/deck_overview.png)](examples/半導體_決策報告_政策.pptx) |
 
 ## Data sources
 
