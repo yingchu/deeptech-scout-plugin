@@ -456,10 +456,93 @@ def audit_file(topic: str, file_path: str) -> str:
     return f"⚠️ {fp.name} 有 {len(issues)} 個數字在原始資料中找不到，請修正規格後重新產生：\n" + "\n".join(f"- {i}" for i in issues)
 
 
+# ── 參考資料：把報告實際用到的原始資料逐筆列出（附連結），讓讀者可以點回原文查證 ──────────
+_NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?\s*%?")
+
+
+def _num_keys(text: str) -> set[str]:
+    """報告中有辨識力的數字（排除年份與三位數以下的整數，例如民國 114 年、筆數，避免把無關資料都比對進來）。"""
+    keys = set()
+    for m in _NUM_RE.finditer(text):
+        tok = m.group(0).replace(",", "").replace(" ", "")
+        pct = tok.endswith("%")
+        core = tok.rstrip("%")
+        if not pct and "." not in core and (len(core) <= 3 or (len(core) == 4 and 1900 <= int(core) <= 2100)):
+            continue
+        keys.add(core + ("%" if pct else ""))
+    return keys
+
+
+def _has_num(key: str, text: str) -> bool:
+    core = key.rstrip("%")
+    pat = r"(?<![\d.])" + re.escape(core) + (r"\s*%" if key.endswith("%") else r"(?![\d])")
+    return re.search(pat, text) is not None
+
+
+def _cited_records(report: str, data: dict, limit: int = 60) -> list[tuple[str, dict]]:
+    keys = _num_keys(report)
+    out, seen, pending = [], set(), []
+    for kind in ("projects", "news", "papers"):
+        for r in data.get(kind, []):
+            title = str(r.get("title") or "").strip()
+            if not title:
+                continue
+            d = r.get("details") or {}
+            org = str(d.get("company") or d.get("coordinator") or d.get("organization") or "").strip()
+            blob = " ".join([title, str(r.get("description") or r.get("summary") or ""),
+                             *(str(v) for v in d.values())]).replace(",", "")
+            core_title = re.split(r" - [^-]+$", title)[0]  # 新聞標題去掉「 - 媒體名」
+            if re.search(r"[\u4e00-\u9fff]", core_title) and len(core_title) < 12:
+                # 短的中文標題（例如「封裝結構」）容易和一般敘述撞字：必須以「」引用才算
+                title_hit = f"「{core_title}」" in report
+            else:
+                title_hit = len(core_title) >= 6 and core_title in report
+            num_hit = any(_has_num(k, blob) for k in keys)
+            org_hit = len(org) >= 6 and org in report
+            if kind == "projects":
+                hit = title_hit or (org_hit and num_hit)
+                if org_hit and not hit:
+                    pending.append((kind, r, title, org))  # 機構有提到、但沒有數字佐證：同一計畫的合作單位才收
+            else:
+                hit = title_hit or num_hit
+            sig = (title, org)
+            if hit and sig not in seen:
+                seen.add(sig)
+                out.append((kind, r))
+    cited_titles = {str(r.get("title")) for _, r in out}
+    for kind, r, title, org in pending:
+        if title in cited_titles and (title, org) not in seen:
+            seen.add((title, org))
+            out.append((kind, r))
+    return out[:limit]
+
+
+def _references_md(report: str, data: dict) -> str:
+    cited = _cited_records(report, data)
+    if not cited:
+        return ""
+    groups: dict[str, list[str]] = {}
+    for kind, r in cited:
+        src = str(r.get("source") or ("arXiv" if kind == "papers" else "其他"))
+        d = r.get("details") or {}
+        title = str(r.get("title")).replace("[", "(").replace("]", ")")
+        link = str(r.get("link") or r.get("url") or "").strip()
+        head = f"[{title}]({link})" if link.startswith("http") else title
+        extra = [str(x) for x in (d.get("company") or d.get("coordinator"), d.get("funding"),
+                                  d.get("start_date") or r.get("published")) if x and str(x) != "N/A"]
+        groups.setdefault(src, []).append(f"- {head}" + (f"（{'，'.join(extra)}）" if extra else ""))
+    lines = ["", "---", "## 參考資料", "",
+             "以下由程式自動比對報告提及的標題、機構與數字，列出對應的原始資料，方便點回原文查證；比對可能不完整。", ""]
+    for src, items in groups.items():
+        lines += [f"**{src}**", "", *items, ""]
+    return "\n".join(lines)
+
+
 @mcp.tool()
 def save_report(topic: str, kind: str, report_text: str, keep_unverified: bool = False) -> str:
     """
     存成 Markdown 與 Word（.docx）。存檔前會自動對**全文**做數字驗算：有找不到出處的數字就不存檔，回傳清單請你修正後再存。
+    存檔時會自動在最後附上「參考資料」（報告用到的原始資料逐筆附連結），你不需要自己列。
     keep_unverified=True 只在使用者明確要求保留時使用；這時報告最後會自動加上「未驗證數字」清單。
     kind 例如「偵察報告」「決策報告_投資」。
     """
@@ -473,6 +556,8 @@ def save_report(topic: str, kind: str, report_text: str, keep_unverified: bool =
                 + "\n".join(f"- {i}" for i in issues))
     if issues:
         report_text += "\n\n---\n**未驗證數字**（程式在原始資料中找不到，引用前請查證）\n" + "\n".join(f"- {i}" for i in issues)
+    if data and "## 參考資料" not in report_text:
+        report_text += "\n" + _references_md(report_text, data)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     safe = re.sub(r"[^\w\u4e00-\u9fff-]+", "_", f"{topic}_{kind}").strip("_")[:60]
     p = OUTPUT / f"{_dt.datetime.now():%Y%m%d_%H%M}_{safe}.md"
@@ -490,7 +575,7 @@ def _to_docx(md_path: Path) -> Path | None:
         ref = Path(__file__).resolve().parent / "assets" / "reference.docx"
         args = ["--standalone"] + (["--reference-doc", str(ref)] if ref.exists() else [])
         with contextlib.redirect_stdout(sys.stderr):
-            pypandoc.convert_file(str(md_path), "docx", format="markdown", outputfile=str(out), extra_args=args)
+            pypandoc.convert_file(str(md_path), "docx", format="markdown-yaml_metadata_block", outputfile=str(out), extra_args=args)
         return out if out.exists() else None
     except Exception as e:
         print(f"[scout_mcp] docx 轉換失敗：{e}", file=sys.stderr)
