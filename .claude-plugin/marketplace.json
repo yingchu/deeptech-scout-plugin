@@ -1,11 +1,18 @@
 {
   "name": "deeptech-scout",
-  "owner": { "name": "Deep Tech Scout" },
+  "owner": {
+    "name": "Deep Tech Scout"
+  },
+  "description": "Deep Tech Scout：深科技早期訊號偵察工具。從政府研發計畫、論文與新聞中找出值得追蹤的子方向，寫成數字經程式驗算的偵察報告與決策報告。",
   "plugins": [
     {
       "name": "deeptech-scout",
       "source": "./",
-      "description": "深科技偵察：蒐集研發計畫、新聞與論文（也可匯入你自己的資料），找出子方向與訊號，寫成偵察報告與決策報告，數字經程式驗算。"
+      "description": "深科技偵察：蒐集研發計畫、新聞與論文（也可匯入你自己的資料），找出子方向與訊號，寫成偵察報告與決策報告，數字經程式驗算。",
+      "author": {
+        "name": "YingChu Chen",
+        "url": "https://github.com/yingchu"
+      }
     }
   ]
 }
