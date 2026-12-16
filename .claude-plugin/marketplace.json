@@ -1,0 +1,11 @@
+{
+  "name": "deeptech-scout",
+  "owner": { "name": "Deep Tech Scout" },
+  "plugins": [
+    {
+      "name": "deeptech-scout",
+      "source": "./",
+      "description": "深科技偵察：蒐集研發計畫、新聞與論文（也可匯入你自己的資料），找出子方向與訊號，寫成偵察報告與決策報告，數字經程式驗算。"
+    }
+  ]
+}
