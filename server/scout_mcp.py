@@ -9,6 +9,7 @@
 #   "openpyxl>=3.1",
 #   "python-pptx>=1.0",
 #   "pypandoc-binary>=1.13",
+#   "defusedxml>=0.7",
 # ]
 # ///
 """
@@ -73,6 +74,43 @@ def _load(topic: str) -> dict | None:
 
 def _save(topic: str, data: dict):
     _path(topic).write_text(json.dumps(data, ensure_ascii=False))
+
+
+# ── 安全：只讀使用者資料檔，不讀隱藏檔與金鑰類檔案 ──────────────────────────
+_SECRET_NAMES = re.compile(r"(secret|credential|password|passwd|token|apikey|api_key|\.env|id_rsa|id_ed25519|\.pem|\.key|keychain|cookie)", re.I)
+_MAX_BYTES = 50 * 1024 * 1024
+
+
+def _safe_file(file_path: str, allowed: tuple[str, ...]) -> tuple[Path | None, str]:
+    """外部資料可能誘導 Claude 讀取敏感檔案：只允許特定副檔名，拒絕隱藏路徑與金鑰類檔名。"""
+    try:
+        fp = Path(file_path).expanduser().resolve()
+    except Exception:
+        return None, "路徑無效。"
+    if fp.suffix.lower() not in allowed:
+        return None, f"只接受 {'、'.join(allowed)} 檔案。"
+    if any(part.startswith(".") for part in fp.parts[1:]) or _SECRET_NAMES.search(fp.name):
+        return None, "基於安全考量，不讀取隱藏資料夾或檔名像金鑰、密碼的檔案。"
+    if not fp.is_file():
+        return None, f"找不到檔案：{fp}"
+    if fp.stat().st_size > _MAX_BYTES:
+        return None, "檔案超過 50 MB，請先篩選後再匯入。"
+    return fp, ""
+
+
+def _clean_record(r: dict) -> dict:
+    """內建來源抓回的文字也是外部資料：送給 Claude 前先清理（移除常見的指令注入樣式、控制字元）。"""
+    for k in ("title", "description", "summary", "outlet"):
+        if isinstance(r.get(k), str):
+            r[k] = sanitize(r[k], max_len=300 if k == "title" else 800, source="builtin")
+    d = r.get("details")
+    if isinstance(d, dict):
+        for k, v in d.items():
+            if isinstance(v, str):
+                d[k] = sanitize(v, max_len=200, source="builtin")
+    if isinstance(r.get("authors"), list):
+        r["authors"] = [sanitize(str(a), max_len=80, source="builtin") for a in r["authors"][:5]]
+    return r
 
 
 # ── 抓資料 ───────────────────────────────────────────────────────────────────
@@ -165,6 +203,7 @@ def scout_collect(topic: str, query_en: str, builtin: bool = True) -> str:
                 fp, fn, fa = ex.submit(_fetch_projects, query_en), ex.submit(_fetch_news, query_en), ex.submit(_fetch_papers, query_en)
                 got = {"projects": fp.result(), "news": fn.result(), "papers": fa.result()}
         for k, v in got.items():
+            v = [_clean_record(r) for r in v]
             keep = [r for r in data[k] if r.get("_imported")]
             data[k] = keep + v
     _save(topic, data)
@@ -245,9 +284,9 @@ def scout_import(topic: str, records_json: str = "", file_path: str = "", mappin
             return f"records_json 不是合法的 JSON：{e}"
     elif file_path.strip():
         import pandas as pd
-        fp = Path(file_path).expanduser()
-        if not fp.exists():
-            return f"找不到檔案：{fp}"
+        fp, err = _safe_file(file_path, (".csv", ".xlsx", ".xls"))
+        if err:
+            return err
         try:
             df = pd.read_excel(fp) if fp.suffix.lower() in (".xlsx", ".xls") else pd.read_csv(fp)
         except Exception as e:
@@ -400,9 +439,9 @@ def audit_file(topic: str, file_path: str) -> str:
     data = _load(topic)
     if not data:
         return "找不到這個主題的資料，請先呼叫 scout_collect。"
-    fp = Path(file_path).expanduser()
-    if not fp.exists():
-        return f"找不到檔案：{fp}"
+    fp, err = _safe_file(file_path, (".pptx", ".xlsx", ".xls", ".md", ".txt"))
+    if err:
+        return err
     try:
         text = _file_text(fp)
     except Exception as e:

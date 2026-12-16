@@ -11,7 +11,7 @@ import datetime as _dt
 import re
 import time
 import urllib.parse
-import xml.etree.ElementTree as ET
+from defusedxml import ElementTree as SafeET  # 防止惡意 XML（實體膨脹）
 
 import requests
 
@@ -131,8 +131,8 @@ def _google_news(q: str) -> list[dict]:
         return []
     out = []
     try:
-        root = ET.fromstring(r.content)
-    except ET.ParseError:
+        root = SafeET.fromstring(r.content)
+    except Exception:   # ParseError 或 defusedxml 擋下的惡意內容
         return []
     for item in root.findall(".//item")[:30]:
         def t(tag):
@@ -159,7 +159,7 @@ def fetch_news(query: str) -> list[dict]:
 def fetch_arxiv(query: str, limit: int = 15) -> list[dict]:
     sq = "+OR+".join(f'all:"{k}"' for k in _keywords(query))
     sq = urllib.parse.quote(sq, safe='+"=:')
-    url = (f"http://export.arxiv.org/api/query?search_query={sq}"
+    url = (f"https://export.arxiv.org/api/query?search_query={sq}"
            f"&start=0&max_results={limit}&sortBy=submittedDate&sortOrder=descending")
     r = _req("GET", url, timeout=20)
     if not r:
@@ -167,8 +167,8 @@ def fetch_arxiv(query: str, limit: int = 15) -> list[dict]:
     ns = {"a": "http://www.w3.org/2005/Atom"}
     out, year = [], _dt.date.today().year
     try:
-        root = ET.fromstring(r.content)
-    except ET.ParseError:
+        root = SafeET.fromstring(r.content)
+    except Exception:   # ParseError 或 defusedxml 擋下的惡意內容
         return []
     for e in root.findall("a:entry", ns):
         pub = (e.findtext("a:published", "", ns) or "")[:10]
