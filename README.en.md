@@ -20,7 +20,7 @@ No API keys are needed. After installing, use it in the **Code** tab of Claude D
 
 1. Open [Claude Desktop](https://claude.ai/download), switch to the **Code** tab and start a session in any folder.
 2. Type:
-   > Install this plug-in for me: yingchu/deeptech-scout-plugin, and install uv too if it is missing
+   > Install this plug-in for me: https://github.com/yingchu/deeptech-scout-plugin , and install uv too if it is missing
 3. Claude runs the install steps itself and asks before each one. Click **Allow**.
 4. Restart Claude Desktop when Claude tells you to, then try "Make a scout report on 'semiconductors'".
 

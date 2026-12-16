@@ -18,7 +18,7 @@
 
 1. 打開 [Claude Desktop](https://claude.ai/download)，切換到 **Code** 分頁，選任一個資料夾開始。
 2. 輸入：
-   > 幫我安裝這個外掛：yingchu/deeptech-scout-plugin，如果沒有 uv 也一起裝好
+   > 幫我安裝這個外掛：https://github.com/yingchu/deeptech-scout-plugin ，如果沒有 uv 也一起裝好
 3. Claude 會自己執行安裝步驟，每一步都會先詢問你，按「允許」即可。
 4. 依 Claude 的提示重新開啟 Claude Desktop，然後說「幫我做『半導體』的偵察報告」試試看。
 
