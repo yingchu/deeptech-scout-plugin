@@ -60,10 +60,50 @@
 
 內建來源以美國政府資料為主，很多題目（例如半導體製程、台灣產業）會不夠；加上你自己的資料，報告會好很多。所有資料都要先匯入 Deep Tech Scout，才能寫進報告。
 
+## 鼓勵你接上自己的資料、建立自己的資料庫
+
+內建資料只是起點。Deep Tech Scout 的分析能力不受資料來源限制，**你接上的資料越貼近你的領域，報告就越有價值**。我們鼓勵每位使用者：
+
+- **接上你在用的資料庫**：在 Claude 的「設定 → 連接器」加入論文、專利、新聞或公司資料的連接器，Deep Tech Scout 會在報告流程中自動查詢並匯入。
+- **整理成自己的資料表**：把常用的清單整理成 CSV 或 Excel，例如：
+  - 政府研發計畫、技轉成果、補助名單（台灣可從政府資料開放平臺或各部會網站下載）
+  - 專利檢索系統匯出的專利清單
+  - 產業協會名錄、展會參展商、新創募資紀錄
+  - 你或團隊平常累積的追蹤名單、訪談紀錄
+- **持續累積**：建議開一個固定資料夾存放這些檔案，按主題或來源命名、定期更新。下次做報告時說「另外加上 ○○ 資料夾裡的技轉清單」即可，你的資料庫會越用越完整。
+- **自己寫連接器**：會寫程式的話，可以把內部資料庫包成 MCP 連接器，讓 Claude 直接查詢，Deep Tech Scout 一樣能匯入。
+
+匯入時只會讀取你指定的檔案；資料留在你的電腦，不會上傳給本專案作者。請只匯入你有權使用的資料。
+
 ## 檔案位置
 
-- 報告：`~/DeepTechScout/reports/`，每份都有 Word（.docx）與 Markdown 兩種格式（可用環境變數 `DTS_OUTPUT` 改位置）
-- 資料快取：`~/DeepTechScout/cache/`（可以隨時刪除）
+所有產出都存在 Claude Code 為本 Plug-in 準備的資料夾，不會散落在你的電腦各處：
+
+- 報告：`~/.claude/plugins/data/deeptech-scout-deeptech-scout/reports/`，每份都有 Word（.docx）與 Markdown 兩種格式
+- 資料快取：`~/.claude/plugins/data/deeptech-scout-deeptech-scout/cache/`（可以隨時刪除）
+
+`.claude` 是隱藏資料夾。最簡單的找法：報告存好後 Claude 會告訴你完整路徑；或直接說「打開報告資料夾」。Mac 的 Finder 也可以按 `Cmd + Shift + G` 貼上路徑前往。
+
+更新 Plug-in 時這個資料夾會保留；**解除安裝時會一起刪除**（見下方）。
+
+想改存到其他地方（例如雲端硬碟），可設定環境變數 `DTS_OUTPUT`（報告）或 `DTS_CACHE`（快取）。
+
+## 解除安裝
+
+1. **先備份報告**：解除安裝會刪除 `~/.claude/plugins/data/deeptech-scout-deeptech-scout/`，裡面的報告也會一起刪掉。要保留的話，先把 `reports/` 資料夾複製到別處。
+2. 在 Claude Code 裡移除 Plug-in 與它的來源：
+   ```
+   /plugin uninstall deeptech-scout@deeptech-scout
+   /plugin marketplace remove deeptech-scout
+   ```
+   想在終端機操作、並**保留報告資料夾**的話：
+   ```
+   claude plugin uninstall deeptech-scout@deeptech-scout --keep-data
+   claude plugin marketplace remove deeptech-scout
+   ```
+   （注意：移除 marketplace 也會刪除它安裝的 Plug-in 與資料，若要保留資料請先備份。）
+3. 重新開啟 Claude Code。
+4. （選擇性）Python 套件是 uv 下載的共用快取，不需要的話可執行 `uv cache clean` 清掉；uv 本身若不再使用，依 [uv 官方說明](https://docs.astral.sh/uv/getting-started/installation/#uninstallation) 移除。
 
 ## 安全與限制
 

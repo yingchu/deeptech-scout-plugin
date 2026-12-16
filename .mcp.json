@@ -2,7 +2,16 @@
   "mcpServers": {
     "deeptech-scout": {
       "command": "uv",
-      "args": ["run", "--quiet", "--locked", "--script", "${CLAUDE_PLUGIN_ROOT}/server/scout_mcp.py"]
+      "args": [
+        "run",
+        "--quiet",
+        "--locked",
+        "--script",
+        "${CLAUDE_PLUGIN_ROOT}/server/scout_mcp.py"
+      ],
+      "env": {
+        "DTS_HOME": "${CLAUDE_PLUGIN_DATA}"
+      }
     }
   }
 }

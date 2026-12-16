@@ -22,8 +22,9 @@ Deep Tech Scout — MCP server（Plug-in，2026-12-16）
       → audit_numbers／audit_file → save_report
 
 環境變數（選填）：
-  DTS_OUTPUT  報告存放資料夾（預設 ~/DeepTechScout/reports）
-  DTS_CACHE   資料快取資料夾（預設 ~/DeepTechScout/cache）
+  DTS_HOME    資料根目錄（預設為 Plug-in 資料夾 ~/.claude/plugins/data/<id>/，Claude Code 以外退回 ~/DeepTechScout）
+  DTS_OUTPUT  報告存放資料夾（預設 <DTS_HOME>/reports）
+  DTS_CACHE   資料快取資料夾（預設 <DTS_HOME>/cache）
 """
 
 from __future__ import annotations
@@ -42,7 +43,9 @@ from pathlib import Path
 warnings.filterwarnings("ignore")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-HOME = Path.home() / "DeepTechScout"
+# 預設存在 Claude Code 為本 Plug-in 準備的資料夾（~/.claude/plugins/data/<id>/，更新時保留、解除安裝時刪除）；
+# 不在 Claude Code 裡執行時退回 ~/DeepTechScout。
+HOME = Path(os.environ.get("DTS_HOME") or os.environ.get("CLAUDE_PLUGIN_DATA") or Path.home() / "DeepTechScout").expanduser()
 CACHE = Path(os.environ.get("DTS_CACHE") or HOME / "cache").expanduser()
 CACHE.mkdir(parents=True, exist_ok=True)
 OUTPUT = Path(os.environ.get("DTS_OUTPUT") or HOME / "reports").expanduser()
