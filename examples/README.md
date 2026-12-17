@@ -1,6 +1,6 @@
 # 範例報告
 
-[← 回到說明](../README.md) | [English README](../README.en.md)
+[← 回到說明](../README.md) | [English README](../README.en.md) | [English example](en/)
 
 | 檔案 | 說明 |
 |---|---|

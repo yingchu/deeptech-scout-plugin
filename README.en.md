@@ -1,6 +1,8 @@
 # Deep Tech Scout (Claude Plug-in)
 
-[繁體中文](README.md) | English | [Example output (Traditional Chinese)](examples/)
+[繁體中文](README.md) | English | [Example output (English)](examples/en/) | [Example output (Traditional Chinese)](examples/)
+
+> **New in 0.3.0: reports in English and other languages.** Already installed? [Update the plug-in](#update) to get it.
 
 **Give it a technology topic. Claude reads US government R&D projects, papers and news, then tells you where something new is emerging in that field, who is working on it and what to look into next.** Every number in the report has a source and is checked by code.
 
@@ -20,13 +22,13 @@ You can also import your own data (CSV/Excel), such as an internal technology li
 
 ### What the output looks like
 
-From the [example report](examples/) (topic "semiconductors" → sub-topic "NSF open chip design platforms" → reader "policy"), unedited. This example was written in Traditional Chinese; the excerpt is translated:
+From the [English example](examples/en/), a scout report on "brain-computer interfaces" with a CSV of Taiwan tech-transfer records imported, unedited:
 
-> **Recommendation**: connect rather than copy. First fund Taiwanese university teams to join the open communities of NSF's "SI-Driven Chip Design Commons" and OpenAMS, while taking stock of Taiwan's existing chip design education and multi-project wafer (MPW) resources, before deciding whether to build a platform of its own.
+> The most important change in this data is how quickly intracortical speech neuroprostheses are moving. All of the speech-decoding records in the sample are from the last two years, and the research has shifted from proving that decoding works to cutting calibration time and moving to new users without retraining.
 >
-> **Biggest risk**: all of these are academic projects starting in 2027. If they end up producing only research tools that never connect to commercial processes and fabs, the benefit of Taiwan's investment will be limited.
+> **Non-invasive BCIs are drifting toward AI middleware and new sensing modes.** IN VIRTUALIS LLC moved from SBIR Phase I ($295,000.00, 2024) to Phase II ($1,250,000.00, 2026). [...] Our judgment is that value in non-invasive BCI is moving from raw signal quality to intent inference layered on weak signals. The opposing view is that EEG-class signals limit any middleware. The Phase II outcome reports will show which is right.
 
-[![Overview of the 13-slide example deck](examples/images/deck_overview.png)](examples/)
+[![Overview of the 16-slide example deck](examples/en/images/deck_overview.png)](examples/en/)
 
 ### How is this different from just asking Claude?
 
@@ -78,6 +80,20 @@ You need Claude Code and [uv](https://docs.astral.sh/uv/). uv installs the Pytho
 
 Both are tools by other authors, each with its own license and terms. Deep Tech Scout only calls them; it does not include their code.
 
+## Update
+
+Installed before 0.3.0? Update to get reports in English and other languages. Your saved reports are kept.
+
+- **No terminal**: in the **Code** tab of Claude Desktop, tell Claude: "Update the deeptech-scout plug-in to the latest version." Restart Claude Desktop when it is done.
+- **Terminal**:
+  ```
+  claude plugin marketplace update deeptech-scout
+  claude plugin update deeptech-scout@deeptech-scout
+  ```
+  Then restart Claude Code.
+
+To check your version, look for `deeptech-scout` in `/plugin`; 0.3.0 or later supports other languages.
+
 ## Usage
 
 > ⏱️ **Reports take a while. They are not instant.** Claude collects data, clusters it, scores signals, writes, checks the numbers and then saves. In our tests:
@@ -106,7 +122,13 @@ Name a region for the "links to your region" chapter, or it will ask:
 
 ## Example
 
-[examples/](examples/) holds real output (in Traditional Chinese): a scout report on "semiconductors" → sub-topic "NSF open chip-design platforms" → a decision report for policy readers (the Word version links each source record), plus a 13-slide deck made with hire-your-mck and its source workbook.
+**English**: [examples/en/](examples/en/) holds a scout report on "brain-computer interfaces" with a CSV of Taiwan tech-transfer records imported, plus a 16-slide deck made with hire-your-mck and its sources workbook.
+
+| Scout report (Word) | Deck (PowerPoint) |
+|---|---|
+| [![First page of the scout report](examples/en/images/report_page1.png)](examples/en/BCI_scout_report.docx) | [![Deck thumbnails](examples/en/images/deck_overview.png)](examples/en/BCI_scout_deck.pptx) |
+
+**Traditional Chinese**: [examples/](examples/) holds a scout report on "semiconductors" → sub-topic "NSF open chip-design platforms" → a decision report for policy readers (the Word version links each source record), plus a 13-slide deck made with hire-your-mck and its source workbook.
 
 | Decision report (Word) | Deck (PowerPoint) |
 |---|---|

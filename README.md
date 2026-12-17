@@ -1,6 +1,8 @@
 # Deep Tech Scout（Claude Plug-in）
 
-繁體中文 | [English](README.en.md) | [繁體中文產出範例](examples/)
+繁體中文 | [English](README.en.md) | [繁體中文產出範例](examples/) | [英文產出範例](examples/en/)
+
+> **0.3.0 新功能：報告可以用英文等其他語言撰寫。** 已經安裝過的人，請先[更新外掛](#更新)。
 
 **給一個技術主題，Claude 會去讀美國政府研發計畫、論文和新聞，告訴你這個領域哪裡正在冒出新東西、誰在做、下一步該查什麼。** 報告裡每個數字都有出處，而且經過程式驗算。
 
@@ -80,6 +82,20 @@
 
 這兩個都是其他作者的工具，各自有自己的授權與使用條款；Deep Tech Scout 只是叫用它們，不包含它們的程式碼。
 
+## 更新
+
+0.3.0 之前就安裝的人，更新後才能用英文等其他語言撰寫報告。已經存好的報告不會被刪除。
+
+- **不用終端機**：在 Claude Desktop 的 **Code** 分頁跟 Claude 說「幫我把 deeptech-scout 外掛更新到最新版」，完成後重新開啟 Claude Desktop。
+- **終端機**：
+  ```
+  claude plugin marketplace update deeptech-scout
+  claude plugin update deeptech-scout@deeptech-scout
+  ```
+  然後重新開啟 Claude Code。
+
+要確認版本，可以在 `/plugin` 裡找 `deeptech-scout`，0.3.0 以後支援其他語言。
+
 ## 使用
 
 > ⏱️ **報告需要一點時間，不是馬上產出。** Claude 會依序蒐集資料、分群、評分、撰寫、驗算數字再存檔。以我們的測試為例：
@@ -108,11 +124,13 @@
 
 ## 範例
 
-[examples/](examples/) 有一組實際產出：「半導體」偵察報告 → 子題「NSF 開放晶片設計平台」→ 給政策讀者的決策報告（Word 版附逐筆參考資料連結），以及用 hire-your-mck 做成的 13 頁簡報與來源試算表。
+**繁體中文**：[examples/](examples/) 有一組實際產出：「半導體」偵察報告 → 子題「NSF 開放晶片設計平台」→ 給政策讀者的決策報告（Word 版附逐筆參考資料連結），以及用 hire-your-mck 做成的 13 頁簡報與來源試算表。
 
 | 決策報告（Word） | 簡報（PowerPoint） |
 |---|---|
 | [![決策報告第一頁](examples/images/report_page1.png)](examples/半導體_決策報告_政策.docx) | [![簡報縮圖](examples/images/deck_overview.png)](examples/半導體_決策報告_政策.pptx) |
+
+**英文**：[examples/en/](examples/en/) 是用英文提問、並匯入一份台灣技轉 CSV 的「腦機介面」偵察報告，以及用 hire-your-mck 做成的 16 頁英文簡報與來源試算表。
 
 ## 資料來源
 
