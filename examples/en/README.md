@@ -12,7 +12,7 @@
 
 **Scout report, first page**
 
-[![Scout report first page]()](BCI_scout_report.docx)
+[![Scout report first page](images/report_page1.png)](BCI_scout_report.docx)
 
 **All 15 slides** (click to open the deck)
 
