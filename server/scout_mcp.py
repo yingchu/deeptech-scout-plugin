@@ -517,22 +517,55 @@ def _cited_records(report: str, data: dict, limit: int = 60) -> list[tuple[str, 
     return out[:limit]
 
 
+# 報告語言：依全文判斷附錄標題的語言（報告由使用者選擇的語言撰寫）
+_LABELS = {
+    "zh": {"other": "其他", "refs": "參考資料", "refs_note": "以下由程式自動比對報告提及的標題、機構與數字，列出對應的原始資料，方便點回原文查證；比對可能不完整。",
+           "unverified": "**未驗證數字**（程式在原始資料中找不到，引用前請查證）"},
+    "ja": {"other": "その他", "refs": "参考資料", "refs_note": "以下は、レポートに登場するタイトル・機関名・数値をプログラムで照合し、対応する原資料を一覧にしたものです。照合は完全ではない場合があります。",
+           "unverified": "**未検証の数値**（原資料で見つからなかった数値です。引用前に確認してください）"},
+    "ko": {"other": "기타", "refs": "참고 자료", "refs_note": "보고서에 언급된 제목, 기관, 수치를 프로그램이 자동으로 대조하여 해당 원자료를 정리한 목록입니다. 대조 결과는 완전하지 않을 수 있습니다.",
+           "unverified": "**검증되지 않은 수치**(원자료에서 찾지 못했습니다. 인용 전에 확인하세요)"},
+    "en": {"other": "Other", "refs": "References", "refs_note": "Source records matched automatically by the titles, organizations and numbers mentioned in the report, with links to the originals. Matching may be incomplete.",
+           "unverified": "**Unverified numbers** (not found in the source data; check before citing)"},
+}
+_REF_HEADINGS = tuple(f"## {v['refs']}" for v in _LABELS.values())
+
+
+def _report_lang(text: str) -> str:
+    """看報告正文用什麼文字寫：假名→日文、諺文→韓文、漢字為主→中文，其餘用英文標題。"""
+    body = re.sub(r"https?://\S+", "", text)
+    kana = len(re.findall(r"[\u3040-\u30ff]", body))
+    hangul = len(re.findall(r"[\uac00-\ud7af]", body))
+    han = len(re.findall(r"[\u4e00-\u9fff]", body))
+    latin = len(re.findall(r"[A-Za-z]", body))
+    if kana >= 50:
+        return "ja"
+    if hangul >= 50:
+        return "ko"
+    # 中文報告會夾很多英文機構名與網址外的英文標題：漢字數達拉丁字母數的 1/4 就算中文
+    if han >= 50 and han * 4 >= latin:
+        return "zh"
+    return "en"
+
+
 def _references_md(report: str, data: dict) -> str:
     cited = _cited_records(report, data)
     if not cited:
         return ""
+    lab = _LABELS[_report_lang(report)]
     groups: dict[str, list[str]] = {}
     for kind, r in cited:
-        src = str(r.get("source") or ("arXiv" if kind == "papers" else "其他"))
+        src = str(r.get("source") or ("arXiv" if kind == "papers" else lab["other"]))
         d = r.get("details") or {}
         title = str(r.get("title")).replace("[", "(").replace("]", ")")
         link = str(r.get("link") or r.get("url") or "").strip()
         head = f"[{title}]({link})" if link.startswith("http") else title
         extra = [str(x) for x in (d.get("company") or d.get("coordinator"), d.get("funding"),
                                   d.get("start_date") or r.get("published")) if x and str(x) != "N/A"]
-        groups.setdefault(src, []).append(f"- {head}" + (f"（{'，'.join(extra)}）" if extra else ""))
-    lines = ["", "---", "## 參考資料", "",
-             "以下由程式自動比對報告提及的標題、機構與數字，列出對應的原始資料，方便點回原文查證；比對可能不完整。", ""]
+        cjk = lab is _LABELS["zh"] or lab is _LABELS["ja"]
+        note = (f"（{'，'.join(extra)}）" if cjk else f" ({', '.join(extra)})") if extra else ""
+        groups.setdefault(src, []).append(f"- {head}{note}")
+    lines = ["", "---", f"## {lab['refs']}", "", lab["refs_note"], ""]
     for src, items in groups.items():
         lines += [f"**{src}**", "", *items, ""]
     return "\n".join(lines)
@@ -542,7 +575,7 @@ def _references_md(report: str, data: dict) -> str:
 def save_report(topic: str, kind: str, report_text: str, keep_unverified: bool = False) -> str:
     """
     存成 Markdown 與 Word（.docx）。存檔前會自動對**全文**做數字驗算：有找不到出處的數字就不存檔，回傳清單請你修正後再存。
-    存檔時會自動在最後附上「參考資料」（報告用到的原始資料逐筆附連結），你不需要自己列。
+    存檔時會自動在最後附上「參考資料」（報告用到的原始資料逐筆附連結；標題語言依報告語言自動切換），你不需要自己列。
     keep_unverified=True 只在使用者明確要求保留時使用；這時報告最後會自動加上「未驗證數字」清單。
     kind 例如「偵察報告」「決策報告_投資」。
     """
@@ -555,8 +588,8 @@ def save_report(topic: str, kind: str, report_text: str, keep_unverified: bool =
         return (f"⚠️ 尚未存檔：全文有 {len(issues)} 個數字在原始資料中找不到。請刪除或改寫後，用完整全文再呼叫 save_report：\n"
                 + "\n".join(f"- {i}" for i in issues))
     if issues:
-        report_text += "\n\n---\n**未驗證數字**（程式在原始資料中找不到，引用前請查證）\n" + "\n".join(f"- {i}" for i in issues)
-    if data and "## 參考資料" not in report_text:
+        report_text += "\n\n---\n" + _LABELS[_report_lang(report_text)]["unverified"] + "\n" + "\n".join(f"- {i}" for i in issues)
+    if data and not any(h in report_text for h in _REF_HEADINGS):
         report_text += "\n" + _references_md(report_text, data)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     safe = re.sub(r"[^\w\u4e00-\u9fff-]+", "_", f"{topic}_{kind}").strip("_")[:60]

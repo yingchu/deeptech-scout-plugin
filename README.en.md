@@ -10,15 +10,17 @@ For people who want to notice technology shifts early: investors, corporate R&D 
 
 | You say | You get |
 |---|---|
-| "Make a scout report on solid-state batteries" | The sub-directions in the field, which ones are heating up, organizations and projects to watch, links to Taiwan, and suggested sub-topics to dig into |
+| "Make a scout report on solid-state batteries" | The sub-directions in the field, which ones are heating up, organizations and projects to watch, links to your country or region, and suggested sub-topics to dig into |
 | "Dig into sub-topic 2 for an investor" | A decision report: options, a recommendation, risks, and what cannot be judged yet |
 | "Turn this report into slides" | A consulting-style PowerPoint plus a workbook listing the source of every number on every slide |
 
 You can also import your own data (CSV/Excel), such as an internal technology list.
 
+**Reports are written in your language**: by default the language you ask in, or name one, such as "write it in Japanese".
+
 ### What the output looks like
 
-From the [example report](examples/) (topic "semiconductors" → sub-topic "NSF open chip design platforms" → reader "policy"), unedited. Reports are currently written in Traditional Chinese; this excerpt is translated:
+From the [example report](examples/) (topic "semiconductors" → sub-topic "NSF open chip design platforms" → reader "policy"), unedited. This example was written in Traditional Chinese; the excerpt is translated:
 
 > **Recommendation**: connect rather than copy. First fund Taiwanese university teams to join the open communities of NSF's "SI-Driven Chip Design Commons" and OpenAMS, while taking stock of Taiwan's existing chip design education and multi-project wafer (MPW) resources, before deciding whether to build a platform of its own.
 >
@@ -32,8 +34,6 @@ From the [example report](examples/) (topic "semiconductors" → sub-topic "NSF 
 - **No made-up numbers**: every amount and percentage must appear in the collected data, or the report is not saved.
 - **Sources**: a full reference list with original links is added automatically.
 - **No API key**: your own Claude does the writing.
-
-> **Language:** reports are currently written in Traditional Chinese (Taiwan usage).
 
 ## Why I built this
 
@@ -99,6 +99,10 @@ After the report is done:
 
 > The first sub-topic, for investors
 > Turn the scout report into a hire-your-mck deck
+
+Name a region for the "links to your region" chapter, or it will ask:
+
+> Make a scout report on "solid-state batteries" from Germany's point of view
 
 ## Example
 
