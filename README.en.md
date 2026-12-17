@@ -2,7 +2,7 @@
 
 [繁體中文](README.md) | English | [Example output (English)](examples/en/) | [Example output (Traditional Chinese)](examples/)
 
-> **New in 0.3.0: reports in English and other languages.** Already installed? [Update the plug-in](#update) to get it.
+> **New in 0.3: reports in English and other languages.** Already installed? [Update the plug-in](#update) to get it.
 
 **Give it a technology topic. Claude reads US government R&D projects, papers and news, then tells you where something new is emerging in that field, who is working on it and what to look into next.** Every number in the report has a source and is checked by code.
 
@@ -24,11 +24,11 @@ You can also import your own data (CSV/Excel), such as an internal technology li
 
 From the [English example](examples/en/), a scout report on "brain-computer interfaces" with a CSV of Taiwan tech-transfer records imported, unedited:
 
-> The most important change in this data is how quickly intracortical speech neuroprostheses are moving. All of the speech-decoding records in the sample are from the last two years, and the research has shifted from proving that decoding works to cutting calibration time and moving to new users without retraining.
+> The most important shift in this data is that the bottleneck is no longer decoding accuracy in one patient; it is durability, power and scale. The scout tool places every implant-biocompatibility and closed-loop record in the last two years, and the arXiv papers converge on the same constraints: decoders that fit an implant's power budget, that transfer to new users from a few trials, and that survive electrode failure [1][3].
 >
-> **Non-invasive BCIs are drifting toward AI middleware and new sensing modes.** IN VIRTUALIS LLC moved from SBIR Phase I ($295,000.00, 2024) to Phase II ($1,250,000.00, 2026). [...] Our judgment is that value in non-invasive BCI is moving from raw signal quality to intent inference layered on weak signals. The opposing view is that EEG-class signals limit any middleware. The Phase II outcome reports will show which is right.
+> [...] IN VIRTUALIS LLC moved from an NSF SBIR Phase I award ($295,000.00, 2024) to a Phase II award ($1,250,000.00, 2026) for an AI middleware layer that turns minimal biosignals into multi-step actions, the clearest commercialization step in the data [1].
 
-[![Overview of the 16-slide example deck](examples/en/images/deck_overview.png)](examples/en/)
+[![Overview of the 15-slide example deck](examples/en/images/deck_overview.png)](examples/en/)
 
 ### How is this different from just asking Claude?
 
@@ -82,7 +82,7 @@ Both are tools by other authors, each with its own license and terms. Deep Tech 
 
 ## Update
 
-Installed before 0.3.0? Update to get reports in English and other languages. Your saved reports are kept.
+Installed an earlier version? Update to get reports in English and other languages. Your saved reports are kept.
 
 - **No terminal**: in the **Code** tab of Claude Desktop, tell Claude: "Update the deeptech-scout plug-in to the latest version." Restart Claude Desktop when it is done.
 - **Terminal**:
@@ -92,7 +92,7 @@ Installed before 0.3.0? Update to get reports in English and other languages. Yo
   ```
   Then restart Claude Code.
 
-To check your version, look for `deeptech-scout` in `/plugin`; 0.3.0 or later supports other languages.
+To check your version, look for `deeptech-scout` in `/plugin`; 0.3.1 is the latest.
 
 ## Usage
 
@@ -122,7 +122,7 @@ Name a region for the "links to your region" chapter, or it will ask:
 
 ## Example
 
-**English**: [examples/en/](examples/en/) holds a scout report on "brain-computer interfaces" with a CSV of Taiwan tech-transfer records imported, plus a 16-slide deck made with hire-your-mck and its sources workbook.
+**English**: [examples/en/](examples/en/) holds a scout report on "brain-computer interfaces" with a CSV of Taiwan tech-transfer records imported, plus a 15-slide deck made with hire-your-mck and its sources workbook.
 
 | Scout report (Word) | Deck (PowerPoint) |
 |---|---|
@@ -208,6 +208,8 @@ These safeguards **check numbers and sources, not whether the source data is tru
 ## Acknowledgements
 
 Special thanks to Brian Lee for [hire-your-mck](https://github.com/brianlee0113/hire-your-mck), which turns the reports into consulting-style decks where every number traces back to its source. The two tools fit together naturally.
+
+The sentence-level writing rules and the citation-support self-check draw on ideas from the paper-writing and reference-checking skills in the Stanford SNAP group's [snap-skills](https://github.com/snap-stanford/snap-skills), rewritten for this tool.
 
 ## License
 

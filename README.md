@@ -2,7 +2,7 @@
 
 繁體中文 | [English](README.en.md) | [繁體中文產出範例](examples/) | [英文產出範例](examples/en/)
 
-> **0.3.0 新功能：報告可以用英文等其他語言撰寫。** 已經安裝過的人，請先[更新外掛](#更新)。
+> **0.3 新功能：報告可以用英文等其他語言撰寫。** 已經安裝過的人，請先[更新外掛](#更新)。
 
 **給一個技術主題，Claude 會去讀美國政府研發計畫、論文和新聞，告訴你這個領域哪裡正在冒出新東西、誰在做、下一步該查什麼。** 報告裡每個數字都有出處，而且經過程式驗算。
 
@@ -84,7 +84,7 @@
 
 ## 更新
 
-0.3.0 之前就安裝的人，更新後才能用英文等其他語言撰寫報告。已經存好的報告不會被刪除。
+已經安裝過的人，更新後才能用英文等其他語言撰寫報告，並取得最新修正。已經存好的報告不會被刪除。
 
 - **不用終端機**：在 Claude Desktop 的 **Code** 分頁跟 Claude 說「幫我把 deeptech-scout 外掛更新到最新版」，完成後重新開啟 Claude Desktop。
 - **終端機**：
@@ -94,7 +94,7 @@
   ```
   然後重新開啟 Claude Code。
 
-要確認版本，可以在 `/plugin` 裡找 `deeptech-scout`，0.3.0 以後支援其他語言。
+要確認版本，可以在 `/plugin` 裡找 `deeptech-scout`，目前最新是 0.3.1。
 
 ## 使用
 
@@ -130,7 +130,7 @@
 |---|---|
 | [![決策報告第一頁](examples/images/report_page1.png)](examples/半導體_決策報告_政策.docx) | [![簡報縮圖](examples/images/deck_overview.png)](examples/半導體_決策報告_政策.pptx) |
 
-**英文**：[examples/en/](examples/en/) 是用英文提問、並匯入一份台灣技轉 CSV 的「腦機介面」偵察報告，以及用 hire-your-mck 做成的 16 頁英文簡報與來源試算表。
+**英文**：[examples/en/](examples/en/) 是用英文提問、並匯入一份台灣技轉 CSV 的「腦機介面」偵察報告，以及用 hire-your-mck 做成的 15 頁英文簡報與來源試算表。
 
 ## 資料來源
 
@@ -206,6 +206,8 @@ Deep Tech Scout 已做的防護：
 ## 致謝
 
 感謝 Brian Lee 開發的 [hire-your-mck](https://github.com/brianlee0113/hire-your-mck)。它能把報告做成顧問式簡報，而且每個數字都能追溯到來源，和 Deep Tech Scout 的理念很契合。
+
+報告的句子規則與「引用支持度自查」，參考了 Stanford SNAP 實驗室 [snap-skills](https://github.com/snap-stanford/snap-skills) 中 paper-writing 與 reference-checking 的概念，並依本工具的用途改寫。
 
 ## 授權
 

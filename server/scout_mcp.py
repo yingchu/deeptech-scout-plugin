@@ -401,7 +401,7 @@ def audit_numbers(topic: str, report_text: str) -> str:
     if not data:
         return "找不到這個主題的資料，請先呼叫 scout_collect。"
     with contextlib.redirect_stdout(sys.stderr):
-        issues = unmatched_numbers(report_text, _evidence_text(data), limit=30)
+        issues = unmatched_numbers(_split_names(report_text)[0], _evidence_text(data), limit=30)
     if not issues:
         return "✅ 報告中的數字都能在原始資料中找到。"
     return f"⚠️ {len(issues)} 個數字在原始資料中找不到，請刪除或改寫：\n" + "\n".join(f"- {i}" for i in issues)
@@ -479,8 +479,31 @@ def _has_num(key: str, text: str) -> bool:
     return re.search(pat, text) is not None
 
 
-def _cited_records(report: str, data: dict, limit: int = 60) -> list[tuple[str, dict]]:
+# 外文名稱對照表：報告語言和原文文字不同時（例如英文報告引用中文機構），正文只寫譯名，
+# 原文寫在報告最後的隱藏區塊 <!-- dts-names ... -->，每行「原文 = 譯名」。程式用它比對參考資料，存檔前移除。
+_NAMES_RE = re.compile(r"<!--\s*dts-names\s*(.*?)-->", re.S)
+
+
+def _split_names(report: str) -> tuple[str, dict[str, str]]:
+    names: dict[str, str] = {}
+    for block in _NAMES_RE.findall(report):
+        for line in block.splitlines():
+            if "=" in line:
+                orig, trans = (x.strip().strip("「」\"") for x in line.split("=", 1))
+                if orig and trans:
+                    names[orig] = trans
+    return _NAMES_RE.sub("", report).rstrip() + "\n", names
+
+
+def _match_text(report: str, names: dict[str, str]) -> str:
+    """正文用到譯名的，把原文（含「」引用形式）補進比對用文字。"""
+    extra = [f"{o} 「{o}」" for o, t in names.items() if t and t in report]
+    return report + ("\n" + "\n".join(extra) if extra else "")
+
+
+def _cited_records(report: str, data: dict, limit: int = 60, names: dict[str, str] | None = None) -> list[tuple[str, dict]]:
     keys = _num_keys(report)
+    report = _match_text(report, names or {})
     out, seen, pending = [], set(), []
     for kind in ("projects", "news", "papers"):
         for r in data.get(kind, []):
@@ -519,13 +542,13 @@ def _cited_records(report: str, data: dict, limit: int = 60) -> list[tuple[str, 
 
 # 報告語言：依全文判斷附錄標題的語言（報告由使用者選擇的語言撰寫）
 _LABELS = {
-    "zh": {"other": "其他", "refs": "參考資料", "refs_note": "以下由程式自動比對報告提及的標題、機構與數字，列出對應的原始資料，方便點回原文查證；比對可能不完整。",
+    "zh": {"translated": "（譯名）", "other": "其他", "refs": "參考資料", "refs_note": "以下由程式自動比對報告提及的標題、機構與數字，列出對應的原始資料，方便點回原文查證；比對可能不完整。",
            "unverified": "**未驗證數字**（程式在原始資料中找不到，引用前請查證）"},
-    "ja": {"other": "その他", "refs": "参考資料", "refs_note": "以下は、レポートに登場するタイトル・機関名・数値をプログラムで照合し、対応する原資料を一覧にしたものです。照合は完全ではない場合があります。",
+    "ja": {"translated": "（訳題）", "other": "その他", "refs": "参考資料", "refs_note": "以下は、レポートに登場するタイトル・機関名・数値をプログラムで照合し、対応する原資料を一覧にしたものです。照合は完全ではない場合があります。",
            "unverified": "**未検証の数値**（原資料で見つからなかった数値です。引用前に確認してください）"},
-    "ko": {"other": "기타", "refs": "참고 자료", "refs_note": "보고서에 언급된 제목, 기관, 수치를 프로그램이 자동으로 대조하여 해당 원자료를 정리한 목록입니다. 대조 결과는 완전하지 않을 수 있습니다.",
+    "ko": {"translated": " (번역 제목)", "other": "기타", "refs": "참고 자료", "refs_note": "보고서에 언급된 제목, 기관, 수치를 프로그램이 자동으로 대조하여 해당 원자료를 정리한 목록입니다. 대조 결과는 완전하지 않을 수 있습니다.",
            "unverified": "**검증되지 않은 수치**(원자료에서 찾지 못했습니다. 인용 전에 확인하세요)"},
-    "en": {"other": "Other", "refs": "References", "refs_note": "Source records matched automatically by the titles, organizations and numbers mentioned in the report, with links to the originals. Matching may be incomplete.",
+    "en": {"translated": " (translated title)", "other": "Other", "refs": "References", "refs_note": "Source records matched automatically by the titles, organizations and numbers mentioned in the report, with links to the originals. Matching may be incomplete.",
            "unverified": "**Unverified numbers** (not found in the source data; check before citing)"},
 }
 _REF_HEADINGS = tuple(f"## {v['refs']}" for v in _LABELS.values())
@@ -548,8 +571,9 @@ def _report_lang(text: str) -> str:
     return "en"
 
 
-def _references_md(report: str, data: dict) -> str:
-    cited = _cited_records(report, data)
+def _references_md(report: str, data: dict, names: dict[str, str] | None = None) -> str:
+    names = names or {}
+    cited = _cited_records(report, data, names=names)
     if not cited:
         return ""
     lab = _LABELS[_report_lang(report)]
@@ -557,10 +581,16 @@ def _references_md(report: str, data: dict) -> str:
     for kind, r in cited:
         src = str(r.get("source") or ("arXiv" if kind == "papers" else lab["other"]))
         d = r.get("details") or {}
-        title = str(r.get("title")).replace("[", "(").replace("]", ")")
+        raw_title = str(r.get("title"))
+        title = names.get(raw_title) or names.get(re.split(r" - [^-]+$", raw_title)[0]) or raw_title
+        if title != raw_title:
+            title += lab["translated"]
+        title = title.replace("[", "(").replace("]", ")")
         link = str(r.get("link") or r.get("url") or "").strip()
         head = f"[{title}]({link})" if link.startswith("http") else title
-        extra = [str(x) for x in (d.get("company") or d.get("coordinator"), d.get("funding"),
+        org_raw = d.get("company") or d.get("coordinator")
+        org_raw = names.get(str(org_raw), org_raw) if org_raw else org_raw
+        extra = [str(x) for x in (org_raw, d.get("funding"),
                                   d.get("start_date") or r.get("published")) if x and str(x) != "N/A"]
         cjk = lab is _LABELS["zh"] or lab is _LABELS["ja"]
         note = (f"（{'，'.join(extra)}）" if cjk else f" ({', '.join(extra)})") if extra else ""
@@ -576,9 +606,11 @@ def save_report(topic: str, kind: str, report_text: str, keep_unverified: bool =
     """
     存成 Markdown 與 Word（.docx）。存檔前會自動對**全文**做數字驗算：有找不到出處的數字就不存檔，回傳清單請你修正後再存。
     存檔時會自動在最後附上「參考資料」（報告用到的原始資料逐筆附連結；標題語言依報告語言自動切換），你不需要自己列。
+    報告最後的 <!-- dts-names --> 對照表（原文 = 譯名）會用來比對參考資料並在存檔前移除；參考資料會改列譯名。
     keep_unverified=True 只在使用者明確要求保留時使用；這時報告最後會自動加上「未驗證數字」清單。
     kind 例如「偵察報告」「決策報告_投資」。
     """
+    report_text, names = _split_names(report_text)
     data = _load(topic)
     issues = []
     if data:
@@ -590,7 +622,7 @@ def save_report(topic: str, kind: str, report_text: str, keep_unverified: bool =
     if issues:
         report_text += "\n\n---\n" + _LABELS[_report_lang(report_text)]["unverified"] + "\n" + "\n".join(f"- {i}" for i in issues)
     if data and not any(h in report_text for h in _REF_HEADINGS):
-        report_text += "\n" + _references_md(report_text, data)
+        report_text += "\n" + _references_md(report_text, data, names)
     OUTPUT.mkdir(parents=True, exist_ok=True)
     safe = re.sub(r"[^\w\u4e00-\u9fff-]+", "_", f"{topic}_{kind}").strip("_")[:60]
     p = OUTPUT / f"{_dt.datetime.now():%Y%m%d_%H%M}_{safe}.md"

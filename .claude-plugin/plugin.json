@@ -1,6 +1,6 @@
 {
   "name": "deeptech-scout",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "深科技偵察：蒐集美國政府研發計畫、新聞與 arXiv 論文，找出子方向與值得追蹤的訊號，寫成偵察報告與子題決策報告（數字經程式驗算）。報告語言可選（預設跟著你的語言）。",
   "license": "PolyForm-Noncommercial-1.0.0",
   "icon": ".claude-plugin/icon.png",
